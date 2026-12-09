@@ -9,9 +9,9 @@
 </p>
 
 <p align="center">
-  <a href="https://fjflima75.github.io/Keeply/landing/">Website</a> ·
-  <a href="https://fjflima75.github.io/Keeply/">Launch Web App (PWA)</a> ·
-  <a href="https://github.com/fjflima75/Keeply/releases/latest">Download Android &amp; iOS</a>
+  <a href="https://passenger-9dev.github.io/Keeply/landing/">Website</a> ·
+  <a href="https://passenger-9dev.github.io/Keeply/">Launch Web App (PWA)</a> ·
+  <a href="https://github.com/passenger-9dev/Keeply/releases/latest">Download Android &amp; iOS</a>
 </p>
 
 <p align="center">
@@ -55,17 +55,17 @@
 
 ### Web App (PWA — works on any device)
 
-Open [Keeply in your browser](https://fjflima75.github.io/Keeply/) and install it to your home screen:
+Open [Keeply in your browser](https://passenger-9dev.github.io/Keeply/) and install it to your home screen:
 - **Android (Chrome):** `⋮` → **Install app**
 - **iPhone (Safari):** **Share** → **Add to Home Screen**
 
 ### Android (`.apk`)
 
-Download `Keeply-<version>-android.apk` from the [latest release](https://github.com/fjflima75/Keeply/releases/latest) and open it on your Android device (allow *Install unknown apps* when prompted).
+Download `Keeply-<version>-android.apk` from the [latest release](https://github.com/passenger-9dev/Keeply/releases/latest) and open it on your Android device (allow *Install unknown apps* when prompted).
 
 ### iOS (`.ipa`)
 
-Download `Keeply-<version>-ios-unsigned.ipa` from the [latest release](https://github.com/fjflima75/Keeply/releases/latest) and sideload it with **AltStore**, **SideStore**, or **Sideloadly** — or build and sign directly on your Mac with Xcode (see below).
+Download `Keeply-<version>-ios-unsigned.ipa` from the [latest release](https://github.com/passenger-9dev/Keeply/releases/latest) and sideload it with **AltStore**, **SideStore**, or **Sideloadly** — or build and sign directly on your Mac with Xcode (see below).
 
 ## Build from source
 
@@ -130,6 +130,6 @@ Pushing a version tag (e.g. `v1.3.0`) triggers [`.github/workflows/release.yml`]
 
 ## Credits & License
 
-Built by [@fjflima75](https://github.com/fjflima75).
+Built by [@passenger-9dev](https://github.com/passenger-9dev).
 
 Released under the [MIT License](LICENSE).

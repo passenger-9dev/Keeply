@@ -29,7 +29,7 @@ import {
 
 const APP_URL = import.meta.env.BASE_URL;
 const ICON_URL = `${import.meta.env.BASE_URL}keeply-icon.png`;
-const REPO_URL = 'https://github.com/fjflima75/Keeply';
+const REPO_URL = 'https://github.com/passenger-9dev/Keeply';
 
 const NAV_LINKS = [
   { href: '#features', label: 'Features' },
