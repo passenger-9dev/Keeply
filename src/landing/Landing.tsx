@@ -1279,6 +1279,11 @@ function Footer() {
           © {new Date().getFullYear()} Keeply · Built to work offline
         </p>
       </div>
+      <p className="mx-auto mt-6 max-w-6xl border-t border-white/5 pt-5 text-center text-[11px] leading-relaxed text-slate-500 sm:text-left">
+        Disclaimer: Keeply is provided &ldquo;as is&rdquo; without warranty of any kind. Data is
+        stored locally on your device — please keep regular encrypted backups and retain original
+        receipts where legally required. OCR results should always be verified manually.
+      </p>
     </footer>
   );
 }

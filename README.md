@@ -120,6 +120,16 @@ To verify full offline mode locally:
 
 Pushing a version tag (e.g. `v1.3.0`) triggers [`.github/workflows/release.yml`](.github/workflows/release.yml), which automatically builds and attaches `Keeply-<tag>-android.apk`, `Keeply-<tag>-ios-unsigned.ipa`, and `SHA256SUMS.txt` to the GitHub Release.
 
-## Credits
+## Disclaimer
+
+- **Local-only storage & backups:** Keeply stores all warranty records and receipt images exclusively on your device (browser IndexedDB / local app storage). Clearing browser site data, uninstalling the app, or losing your device will permanently delete your records unless you maintain your own exported encrypted backups.
+- **OCR accuracy & proof of purchase:** On-device OCR extraction is best-effort and may misread dates, amounts, merchant names, or invoice numbers. Always verify extracted fields against the original receipt. Keeply is a personal organization tool and does not guarantee retailer or legal acceptance of digital copies — retain original paper or official electronic invoices whenever required by law or by a retailer's warranty terms.
+- **Notifications & deadlines:** Reminder delivery on web browsers, Android, and iOS depends on OS permissions, battery optimization settings, and device state. Keeply cannot guarantee that every notification will fire on time.
+- **No warranty:** This software is provided *"as is"*, without warranty of any kind, express or implied. The author is not liable for data loss, missed warranty or return deadlines, or any damages arising from use of the software.
+- **Unsigned mobile packages:** Prebuilt Android `.apk` (debug-signed) and unsigned iOS `.ipa` packages published in GitHub Releases are not distributed through official app stores and are installed at the user's own risk.
+
+## Credits & License
 
 Built by [@fjflima75](https://github.com/fjflima75).
+
+Released under the [MIT License](LICENSE).
