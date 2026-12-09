@@ -1,0 +1,86 @@
+@import "tailwindcss";
+
+/* Paleta Keeply: Azul Meia-Noite, Azul Cobalto, Coral Suave e Branco Mate */
+@theme {
+  --color-midnight: #0b1120;
+  --color-midnight-light: #131c33;
+  --color-cobalt: #4e8ef7;
+  --color-cobalt-dark: #3a76dc;
+  --color-coral: #f2795a;
+  --color-matte: #f8fafc;
+}
+
+/* Cartão em vidro fosco translúcido */
+@utility glass {
+  background-color: rgb(255 255 255 / 0.05);
+  border: 1px solid rgb(255 255 255 / 0.1);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+
+@utility glass-strong {
+  background-color: rgb(19 28 51 / 0.92);
+  border: 1px solid rgb(255 255 255 / 0.12);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+}
+
+/* Campo de formulário no tema escuro */
+@utility field {
+  width: 100%;
+  border-radius: 0.75rem;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  background-color: rgb(255 255 255 / 0.06);
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  color: var(--color-matte);
+  &::placeholder {
+    color: rgb(148 163 184 / 0.7);
+  }
+  &:focus {
+    outline: none;
+    border-color: var(--color-cobalt);
+    box-shadow: 0 0 0 3px rgb(78 142 247 / 0.25);
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: var(--color-midnight);
+    color: var(--color-matte);
+    background-image:
+      radial-gradient(60rem 40rem at 110% -10%, rgb(78 142 247 / 0.16), transparent 60%),
+      radial-gradient(50rem 35rem at -20% 110%, rgb(242 121 90 / 0.12), transparent 60%);
+    background-attachment: fixed;
+    min-height: 100vh;
+  }
+
+  select option {
+    background-color: #131c33;
+    color: #f8fafc;
+  }
+
+  input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: invert(1) opacity(0.7);
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-toast-in {
+  animation: toast-in 180ms ease-out;
+}

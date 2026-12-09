@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Keeply</string>
+    <string name="title_activity_main">Keeply</string>
+    <string name="package_name">app.keeply.cofre</string>
+    <string name="custom_url_scheme">app.keeply.cofre</string>
+</resources>

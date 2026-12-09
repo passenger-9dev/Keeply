@@ -1,0 +1,49 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+dist-ssr/
+*.tsbuildinfo
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Editor & OS
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Local workspace / agent & draft artifacts
+/agent-session.jsonl
+/build-activity.log
+/craft.json
+/feed.json
+/usage.json
+/attachments/
+/capture/
+/checks/
+/inbox/
+/investigation.cany/
+/reference/
+/Keeply_MVP.zip
+/Keeply - Icon.jpg
+/Keeply - README e Arquitetura MVP.docx
+/keeply_as_tuas_garantias_sempre_seguras (1).html
