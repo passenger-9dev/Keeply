@@ -1,0 +1,167 @@
+name: Build & Release Mobile Packages
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (e.g. v1.3.0)'
+        required: true
+        default: 'v1.3.0'
+
+permissions:
+  contents: write
+
+jobs:
+  meta:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.set_tag.outputs.tag }}
+    steps:
+      - id: set_tag
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "tag=${{ github.event.inputs.tag }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          fi
+
+  build-android:
+    needs: meta
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build web assets & sync Android
+        run: |
+          npx tsc -b
+          npx vite build --mode mobile
+          npx cap sync android
+
+      - name: Build Android APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Prepare Android artifact
+        env:
+          TAG: ${{ needs.meta.outputs.tag }}
+        run: |
+          mkdir -p dist-release
+          cp android/app/build/outputs/apk/debug/app-debug.apk "dist-release/Keeply-${TAG}-android.apk"
+
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-package
+          path: dist-release/*.apk
+
+  build-ios:
+    needs: meta
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build web assets & sync iOS
+        run: |
+          npx tsc -b
+          npx vite build --mode mobile
+          npx cap sync ios
+
+      - name: Build unsigned iOS app
+        run: |
+          xcodebuild \
+            -project ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath ios/build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Package unsigned IPA
+        env:
+          TAG: ${{ needs.meta.outputs.tag }}
+        run: |
+          mkdir -p ios/ipa/Payload dist-release
+          cp -R ios/build/Build/Products/Release-iphoneos/App.app ios/ipa/Payload/Keeply.app
+          (cd ios/ipa && zip -qr "../../dist-release/Keeply-${TAG}-ios-unsigned.ipa" Payload)
+
+      - name: Upload iOS IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-package
+          path: dist-release/*.ipa
+
+  release:
+    needs: [meta, build-android, build-ios]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download Android package
+        uses: actions/download-artifact@v4
+        with:
+          name: android-package
+          path: release-assets
+
+      - name: Download iOS package
+        uses: actions/download-artifact@v4
+        with:
+          name: ios-package
+          path: release-assets
+
+      - name: Generate SHA-256 checksums
+        working-directory: release-assets
+        run: sha256sum * > SHA256SUMS.txt
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.meta.outputs.tag }}
+        run: |
+          NOTES=$(cat <<'EOF'
+          ## Keeply Mobile Packages
+
+          - **Android (`Keeply-*-android.apk`)**: Ready to install on Android devices (enable *Install unknown apps* when prompted).
+          - **iOS (`Keeply-*-ios-unsigned.ipa`)**: Unsigned `.ipa` package for sideloading via **AltStore**, **SideStore**, or **Sideloadly**, or build and sign directly with Xcode from source.
+          - **Web / PWA**: Launch instantly at https://fjflima75.github.io/Keeply/ (or view the [project website](https://fjflima75.github.io/Keeply/landing/)).
+          EOF
+          )
+          if gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release upload "$TAG" release-assets/* --repo "${{ github.repository }}" --clobber
+          else
+            gh release create "$TAG" release-assets/* \
+              --repo "${{ github.repository }}" \
+              --title "Keeply $TAG" \
+              --notes "$NOTES"
+          fi
