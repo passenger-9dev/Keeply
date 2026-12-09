@@ -162,7 +162,7 @@ function KeeplyApp() {
         <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3">
           <div className="flex items-center gap-2.5">
             <img
-              src="/keeply-icon.png"
+              src={`${import.meta.env.BASE_URL}keeply-icon.png`}
               alt=""
               className="h-9 w-9 rounded-xl shadow-lg shadow-cobalt/20"
             />

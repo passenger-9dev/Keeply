@@ -18,7 +18,9 @@ import {
   X,
 } from 'lucide-react';
 
-const APP_URL = '/';
+const APP_URL = import.meta.env.BASE_URL;
+const ICON_URL = `${import.meta.env.BASE_URL}keeply-icon.png`;
+const BANNER_URL = `${import.meta.env.BASE_URL}keeply-banner.jpg`;
 
 const NAV_LINKS = [
   { href: '#funcionalidades', label: 'Funcionalidades' },
@@ -74,7 +76,7 @@ function Navbar() {
     <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3">
       <nav className="mx-auto flex max-w-6xl items-center justify-between rounded-2xl border border-white/10 bg-midnight/60 px-4 py-2.5 backdrop-blur-xl">
         <a href="#topo" className="flex items-center gap-2.5">
-          <img src="/keeply-icon.png" alt="" className="h-9 w-9 rounded-xl" />
+          <img src={ICON_URL} alt="" className="h-9 w-9 rounded-xl" />
           <span className="text-lg font-bold tracking-tight text-matte">Keeply</span>
           <span className="hidden rounded-full border border-cobalt/30 bg-cobalt/10 px-2 py-0.5 text-[10px] font-semibold text-cobalt sm:inline">
             100% Offline
@@ -155,7 +157,7 @@ function BannerFallback() {
       <Glow className="-right-10 bottom-0 h-56 w-56 bg-coral/25" />
       <div className="relative flex items-center gap-5 px-6">
         <img
-          src="/keeply-icon.png"
+          src={ICON_URL}
           alt=""
           className="h-24 w-24 rounded-3xl shadow-2xl shadow-cobalt/30 sm:h-32 sm:w-32"
         />
@@ -244,7 +246,7 @@ function Hero() {
                 <BannerFallback />
               ) : (
                 <img
-                  src="/keeply-banner.jpg"
+                  src={BANNER_URL}
                   alt="Keeply: faturas e garantias guardadas no teu dispositivo"
                   onError={() => setBannerFailed(true)}
                   className="h-full w-full object-cover"
@@ -433,7 +435,7 @@ function DashboardPreview() {
         <div className="mx-auto mt-12 max-w-2xl rounded-3xl border border-white/10 bg-white/[0.04] p-4 shadow-2xl shadow-black/40 backdrop-blur-xl sm:p-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <img src="/keeply-icon.png" alt="" className="h-7 w-7 rounded-lg" />
+              <img src={ICON_URL} alt="" className="h-7 w-7 rounded-lg" />
               <span className="text-sm font-semibold text-matte">O meu cofre</span>
             </div>
             <span className="text-xs text-slate-500">3 garantias</span>
@@ -653,7 +655,7 @@ function Footer() {
     <footer className="border-t border-white/10 px-4 py-10">
       <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 sm:flex-row">
         <div className="flex items-center gap-2.5">
-          <img src="/keeply-icon.png" alt="" className="h-8 w-8 rounded-lg" />
+          <img src={ICON_URL} alt="" className="h-8 w-8 rounded-lg" />
           <div>
             <p className="text-sm font-bold text-matte">Keeply</p>
             <p className="text-xs text-slate-500">Cofre local de faturas e garantias</p>

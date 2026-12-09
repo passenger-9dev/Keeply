@@ -129,10 +129,10 @@ export async function runExpiryNotifications(items: WarrantyItem[]): Promise<num
   for (const alert of alerts.slice(0, 5)) {
     const options: NotificationOptions = {
       body: alert.body,
-      icon: '/icons/icon-192.png',
-      badge: '/icons/icon-192.png',
+      icon: `${import.meta.env.BASE_URL}icons/icon-192.png`,
+      badge: `${import.meta.env.BASE_URL}icons/icon-192.png`,
       tag: alert.key,
-      data: { url: `/?garantia=${encodeURIComponent(alert.itemId)}` },
+      data: { url: `${import.meta.env.BASE_URL}?garantia=${encodeURIComponent(alert.itemId)}` },
     };
     try {
       if (registration) await registration.showNotification(alert.title, options);

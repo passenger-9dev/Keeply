@@ -11,7 +11,8 @@ const SHARE_KEY = '/__keeply_partilha_pendente';
 
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
-  if (event.request.method !== 'POST' || url.pathname !== '/partilhar') return;
+  const sharePath = new URL('./partilhar', self.registration.scope).pathname;
+  if (event.request.method !== 'POST' || url.pathname !== sharePath) return;
 
   event.respondWith(
     (async () => {
@@ -33,14 +34,14 @@ self.addEventListener('fetch', (event) => {
       } catch (err) {
         // Sem ficheiro válido: abre a app na mesma.
       }
-      return Response.redirect('/?partilha=1', 303);
+      return Response.redirect(new URL('./?partilha=1', self.registration.scope).href, 303);
     })()
   );
 });
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const target = (event.notification.data && event.notification.data.url) || '/';
+  const target = (event.notification.data && event.notification.data.url) || self.registration.scope;
   event.waitUntil(
     (async () => {
       const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
