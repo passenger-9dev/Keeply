@@ -1,5 +1,6 @@
 import { CalendarDays, MoreHorizontal, PieChart, Plus, ShieldCheck } from 'lucide-react';
 import type { ComponentType } from 'react';
+import { useI18n } from '../i18n';
 
 export type AppTab = 'cofre' | 'estatisticas' | 'calendario' | 'mais';
 
@@ -16,17 +17,16 @@ interface TabDef {
   icon: ComponentType<{ className?: string }>;
 }
 
-const LEFT_TABS: TabDef[] = [
-  { id: 'cofre', label: 'Cofre', icon: ShieldCheck },
-  { id: 'estatisticas', label: 'Estatísticas', icon: PieChart },
-];
-
-const RIGHT_TABS: TabDef[] = [
-  { id: 'calendario', label: 'Calendário', icon: CalendarDays },
-  { id: 'mais', label: 'Mais', icon: MoreHorizontal },
-];
-
 export function BottomNav({ active, onChange, onAdd, expiringCount }: BottomNavProps) {
+  const { t } = useI18n();
+  const LEFT_TABS: TabDef[] = [
+    { id: 'cofre', label: t.tabVault, icon: ShieldCheck },
+    { id: 'estatisticas', label: t.tabStats, icon: PieChart },
+  ];
+  const RIGHT_TABS: TabDef[] = [
+    { id: 'calendario', label: t.tabCalendar, icon: CalendarDays },
+    { id: 'mais', label: t.tabMore, icon: MoreHorizontal },
+  ];
   function renderTab(tab: TabDef) {
     const Icon = tab.icon;
     const isActive = tab.id === active;
@@ -59,7 +59,7 @@ export function BottomNav({ active, onChange, onAdd, expiringCount }: BottomNavP
           <button
             type="button"
             onClick={onAdd}
-            aria-label="Nova garantia"
+            aria-label={t.newWarranty}
             className="-mt-6 flex h-14 w-14 items-center justify-center rounded-full bg-cobalt text-white shadow-lg shadow-cobalt/40 ring-4 ring-midnight transition hover:bg-cobalt-dark"
           >
             <Plus className="h-7 w-7" />

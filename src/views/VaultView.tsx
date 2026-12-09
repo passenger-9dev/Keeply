@@ -6,10 +6,11 @@ import {
   filterWarranties,
   type WarrantySort,
 } from '../hooks/useWarranties';
-import { formatDatePT, getDaysRemaining, getReturnDeadline, getWarrantyStatus } from '../db/warrantyService';
+import { getDaysRemaining, getReturnDeadline, getWarrantyStatus } from '../db/warrantyService';
 import { WarrantyCard } from '../components/WarrantyCard';
 import { BudgetCard } from '../components/BudgetCard';
-import { CATEGORY_COLORS, MONTHS_PT, formatEUR, isoYearMonth } from '../utils/format';
+import { CATEGORY_COLORS, isoYearMonth } from '../utils/format';
+import { useI18n } from '../i18n';
 
 interface VaultViewProps {
   allItems: WarrantyItem[] | undefined;
@@ -20,13 +21,6 @@ interface VaultViewProps {
   onLoadSample: () => void;
 }
 
-const STATUS_CHIPS: { id: 'Todas' | WarrantyStatus; label: string }[] = [
-  { id: 'Todas', label: 'Todas' },
-  { id: 'ativa', label: 'Ativas' },
-  { id: 'a_expirar', label: 'A expirar' },
-  { id: 'expirada', label: 'Expiradas' },
-];
-
 export function VaultView({
   allItems,
   monthlyBudget,
@@ -35,14 +29,22 @@ export function VaultView({
   onSetBudget,
   onLoadSample,
 }: VaultViewProps) {
+  const { t, months, categoryLabel, formatCurrency, formatDate } = useI18n();
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('Todas');
   const [statusFilter, setStatusFilter] = useState<'Todas' | WarrantyStatus>('Todas');
   const [sort, setSort] = useState<WarrantySort>('expiry');
 
+  const STATUS_CHIPS: { id: 'Todas' | WarrantyStatus; label: string }[] = [
+    { id: 'Todas', label: t.all },
+    { id: 'ativa', label: t.active },
+    { id: 'a_expirar', label: t.expiring },
+    { id: 'expirada', label: t.expired },
+  ];
+
   if (!allItems) {
     return (
-      <div className="py-16 text-center text-sm text-slate-400">A carregar cofre local...</div>
+      <div className="py-16 text-center text-sm text-slate-400">{t.loadingVault}</div>
     );
   }
 
@@ -84,11 +86,10 @@ export function VaultView({
           <ShieldCheck className="h-8 w-8 text-cobalt" />
         </div>
         <h3 className="mt-4 text-lg font-semibold text-matte">
-          O teu cofre ainda está vazio
+          {t.emptyTitle}
         </h3>
         <p className="mx-auto mt-1 max-w-sm text-sm text-slate-400">
-          Adiciona a tua primeira fatura para acompanhar o prazo de garantia, ver estatísticas
-          de compras e receber lembretes — tudo offline.
+          {t.emptyText}
         </p>
         <div className="mt-5 flex flex-col items-center justify-center gap-2 sm:flex-row">
           <button
@@ -97,7 +98,7 @@ export function VaultView({
             className="inline-flex items-center gap-1.5 rounded-xl bg-cobalt px-4 py-2.5 text-sm font-semibold text-white hover:bg-cobalt-dark"
           >
             <Plus className="h-4 w-4" />
-            Adicionar fatura
+            {t.addReceipt}
           </button>
           <button
             type="button"
@@ -105,7 +106,7 @@ export function VaultView({
             className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 px-4 py-2.5 text-sm font-medium text-slate-200 hover:bg-white/5"
           >
             <Sparkles className="h-4 w-4 text-coral" />
-            Carregar exemplo
+            {t.loadSample}
           </button>
         </div>
       </div>
@@ -116,20 +117,20 @@ export function VaultView({
     <div className="space-y-5">
       {/* Resumo principal */}
       <section className="overflow-hidden rounded-3xl bg-linear-to-br from-cobalt via-cobalt-dark to-coral/80 p-5 text-white shadow-lg shadow-cobalt/25">
-        <p className="text-xs font-medium text-blue-100">Valor protegido por garantia</p>
-        <p className="mt-1 text-3xl font-bold tracking-tight">{formatEUR(stats.totalValue)}</p>
+        <p className="text-xs font-medium text-blue-100">{t.protectedValue}</p>
+        <p className="mt-1 text-3xl font-bold tracking-tight">{formatCurrency(stats.totalValue)}</p>
         <div className="mt-4 grid grid-cols-3 gap-2 text-center">
           <div className="rounded-2xl bg-white/15 px-2 py-2.5">
             <p className="text-lg font-bold">{stats.ativas}</p>
-            <p className="text-[11px] text-blue-50">Ativas</p>
+            <p className="text-[11px] text-blue-50">{t.active}</p>
           </div>
           <div className="rounded-2xl bg-white/15 px-2 py-2.5">
             <p className="text-lg font-bold text-orange-100">{stats.aExpirar}</p>
-            <p className="text-[11px] text-blue-50">A expirar</p>
+            <p className="text-[11px] text-blue-50">{t.expiring}</p>
           </div>
           <div className="rounded-2xl bg-white/15 px-2 py-2.5">
             <p className="text-lg font-bold">{stats.expiradas}</p>
-            <p className="text-[11px] text-blue-50">Expiradas</p>
+            <p className="text-[11px] text-blue-50">{t.expired}</p>
           </div>
         </div>
       </section>
@@ -137,7 +138,7 @@ export function VaultView({
       <BudgetCard
         spent={spentThisMonth}
         budget={monthlyBudget}
-        periodLabel={MONTHS_PT[thisMonth]}
+        periodLabel={months[thisMonth]}
         onSetBudget={onSetBudget}
       />
 
@@ -146,7 +147,7 @@ export function VaultView({
         <section className="rounded-2xl border border-coral/30 bg-coral/10 p-4">
           <p className="inline-flex items-center gap-1.5 text-sm font-semibold text-coral">
             <AlertTriangle className="h-4 w-4" />
-            Atenção: garantias a terminar
+            {t.expiringAlertTitle}
           </p>
           <ul className="mt-2 space-y-1.5">
             {expiringSoon.map((item) => {
@@ -162,7 +163,7 @@ export function VaultView({
                       {item.productName}
                     </span>
                     <span className="shrink-0 text-xs font-semibold text-coral">
-                      {days === 0 ? 'Hoje' : `${days} dias`}
+                      {days === 0 ? t.today : `${days} ${t.daysUnit}`}
                     </span>
                   </button>
                 </li>
@@ -176,7 +177,7 @@ export function VaultView({
         <section className="glass rounded-2xl p-4">
           <p className="inline-flex items-center gap-1.5 text-sm font-semibold text-matte">
             <Undo2 className="h-4 w-4 text-cobalt" />
-            Ainda podes devolver
+            {t.returnsTitle}
           </p>
           <ul className="mt-2 space-y-1.5">
             {returnsOpen.map(({ item, deadline, days }) => (
@@ -190,7 +191,7 @@ export function VaultView({
                   <span
                     className={`shrink-0 text-xs font-semibold ${days <= 3 ? 'text-coral' : 'text-cobalt'}`}
                   >
-                    {days === 0 ? 'Hoje' : `até ${formatDatePT(deadline)}`}
+                    {days === 0 ? t.today : `${t.until} ${formatDate(deadline)}`}
                   </span>
                 </button>
               </li>
@@ -208,19 +209,19 @@ export function VaultView({
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Pesquisar produto, loja ou notas..."
+              placeholder={t.searchPlaceholder}
               className="field pl-10!"
             />
           </div>
           <select
             value={sort}
             onChange={(e) => setSort(e.target.value as WarrantySort)}
-            aria-label="Ordenar"
+            aria-label={t.sortLabel}
             className="field w-auto!"
           >
-            <option value="expiry">Expira primeiro</option>
-            <option value="recent">Compra recente</option>
-            <option value="price">Maior valor</option>
+            <option value="expiry">{t.sortExpiry}</option>
+            <option value="recent">{t.sortRecent}</option>
+            <option value="price">{t.sortPrice}</option>
           </select>
         </div>
 
@@ -264,7 +265,9 @@ export function VaultView({
                 }`}
               >
                 <span className="h-2 w-2 rounded-full" style={{ backgroundColor: color }} />
-                {cat === 'Todas' ? 'Todas as categorias' : cat}
+                {cat === 'Todas'
+                  ? t.allCategories
+                  : categoryLabel(cat as keyof typeof CATEGORY_COLORS)}
               </button>
             );
           })}
@@ -275,9 +278,9 @@ export function VaultView({
       <section className="space-y-3">
         {items.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-white/15 bg-white/[0.03] p-8 text-center">
-            <h3 className="text-base font-semibold text-matte">Nenhum resultado encontrado</h3>
+            <h3 className="text-base font-semibold text-matte">{t.noResults}</h3>
             <p className="mt-1 text-sm text-slate-400">
-              Tenta ajustar a pesquisa ou os filtros selecionados.
+              {t.noResultsHint}
             </p>
           </div>
         ) : (

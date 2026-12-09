@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Calendar, Receipt, Store } from 'lucide-react';
 import type { WarrantyItem } from '../types/warranty';
-import { formatDatePT } from '../db/warrantyService';
-import { CATEGORY_COLORS, formatEUR } from '../utils/format';
+import { CATEGORY_COLORS } from '../utils/format';
+import { useI18n } from '../i18n';
 import { StatusBadge } from './StatusBadge';
 
 interface WarrantyCardProps {
@@ -11,6 +11,7 @@ interface WarrantyCardProps {
 }
 
 export function WarrantyCard({ item, onSelect }: WarrantyCardProps) {
+  const { t, categoryLabel, formatCurrency, formatDate } = useI18n();
   const [thumbUrl, setThumbUrl] = useState<string | null>(null);
 
   useEffect(() => {
@@ -52,21 +53,21 @@ export function WarrantyCard({ item, onSelect }: WarrantyCardProps) {
           </span>
           <span className="inline-flex items-center gap-1">
             <Calendar className="h-3.5 w-3.5" />
-            Validade: {formatDatePT(item.expiryDate)}
+            {t.expiresLabel}: {formatDate(item.expiryDate)}
           </span>
           <span className="inline-flex items-center gap-1.5 rounded bg-white/5 px-1.5 py-0.5 text-slate-300">
             <span
               className="h-1.5 w-1.5 rounded-full"
               style={{ backgroundColor: CATEGORY_COLORS[item.category] }}
             />
-            {item.category}
+            {categoryLabel(item.category)}
           </span>
         </div>
       </div>
 
       {typeof item.price === 'number' && (
         <div className="hidden shrink-0 text-right sm:block">
-          <span className="text-sm font-semibold text-matte">{formatEUR(item.price)}</span>
+          <span className="text-sm font-semibold text-matte">{formatCurrency(item.price)}</span>
         </div>
       )}
     </button>

@@ -21,19 +21,15 @@ import { clearLaunchParams, parseLaunchAction, takeSharedFile } from './utils/la
 import { runExpiryNotifications } from './utils/notifications';
 import { haptic, initNativeShell, isNativeApp } from './utils/platform';
 import { listenReminderTaps } from './utils/nativeReminders';
-
-const TAB_TITLES: Record<AppTab, { title: string; subtitle: string }> = {
-  cofre: { title: 'Keeply', subtitle: 'Cofre local · 100% offline' },
-  estatisticas: { title: 'Estatísticas', subtitle: 'Compras por categoria e por mês' },
-  calendario: { title: 'Calendário', subtitle: 'Fins de garantia e compras' },
-  mais: { title: 'Mais', subtitle: 'Orçamento, dados e privacidade' },
-};
+import { LanguageProvider, useI18n } from './i18n';
 
 export default function App() {
   return (
-    <ToastProvider>
-      <KeeplyApp />
-    </ToastProvider>
+    <LanguageProvider>
+      <ToastProvider>
+        <KeeplyApp />
+      </ToastProvider>
+    </LanguageProvider>
   );
 }
 
@@ -50,6 +46,7 @@ function KeeplyApp() {
   const allItems = useAllWarranties();
   const { settings, update } = useSettings();
   const toast = useToast();
+  const { lang, t } = useI18n();
 
   // Atalhos do ícone, "Partilhar com o Keeply" e toque em notificações.
   const launchHandled = useRef(false);
@@ -71,7 +68,7 @@ function KeeplyApp() {
         setEditingItem(null);
         setSharedFile(file);
         setShowForm(true);
-        if (!file) toast('Não foi possível receber o ficheiro partilhado.', 'error');
+        if (!file) toast(t.toastShareError, 'error');
       });
     }
   }, [allItems, toast]);
@@ -116,10 +113,10 @@ function KeeplyApp() {
   async function handleSave(data: NewWarrantyInput) {
     if (editingItem) {
       await updateWarranty(editingItem.id, data);
-      toast('Alterações guardadas.');
+      toast(t.toastUpdated);
     } else {
       await addWarranty(data);
-      toast('Garantia guardada no cofre.');
+      toast(t.toastSaved);
     }
     haptic();
     setShowForm(false);
@@ -139,9 +136,9 @@ function KeeplyApp() {
   }
 
   async function handleLoadSingleSample() {
-    const id = await loadSingleSampleWarranty();
+    const id = await loadSingleSampleWarranty(lang);
     const item = await db.warranties.get(id);
-    toast('Exemplo criado — edita-o à vontade.');
+    toast(t.toastSampleCreated);
     if (item) {
       setEditingItem(item);
       setShowForm(true);
@@ -149,11 +146,17 @@ function KeeplyApp() {
   }
 
   async function handleLoadSamples() {
-    const count = await loadSampleWarranties();
-    toast(`${count} garantias de exemplo adicionadas.`);
+    const count = await loadSampleWarranties(lang);
+    toast(t.toastSamplesAdded(count));
     setTab('estatisticas');
   }
 
+  const TAB_TITLES: Record<AppTab, { title: string; subtitle: string }> = {
+    cofre: { title: 'Keeply', subtitle: t.headerVaultSub },
+    estatisticas: { title: t.headerStatsTitle, subtitle: t.headerStatsSub },
+    calendario: { title: t.headerCalendarTitle, subtitle: t.headerCalendarSub },
+    mais: { title: t.headerMoreTitle, subtitle: t.headerMoreSub },
+  };
   const header = TAB_TITLES[tab];
 
   return (
@@ -175,11 +178,11 @@ function KeeplyApp() {
           <button
             type="button"
             onClick={() => setShowBackup(true)}
-            aria-label="Backup e restauro"
+            aria-label={t.backupAria}
             className="glass inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold text-slate-200 hover:bg-white/10"
           >
             <Archive className="h-4 w-4" />
-            <span className="hidden sm:inline">Backup</span>
+            <span className="hidden sm:inline">{t.backup}</span>
           </button>
         </div>
       </header>
@@ -249,7 +252,7 @@ function KeeplyApp() {
           current={settings.monthlyBudget}
           onSave={(value) => {
             update({ monthlyBudget: value });
-            toast(value > 0 ? 'Orçamento atualizado.' : 'Orçamento removido.');
+            toast(value > 0 ? t.toastBudgetUpdated : t.toastBudgetRemoved);
           }}
           onClose={() => setShowBudget(false)}
         />

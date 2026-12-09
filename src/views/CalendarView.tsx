@@ -1,17 +1,12 @@
 import { useState } from 'react';
 import { CalendarPlus, ShoppingBag, TimerOff } from 'lucide-react';
 import type { WarrantyItem } from '../types/warranty';
-import { formatDatePT, getWarrantyStatus } from '../db/warrantyService';
+import { getWarrantyStatus } from '../db/warrantyService';
 import { MonthNavigator } from '../components/MonthNavigator';
 import { StatusBadge } from '../components/StatusBadge';
 import { downloadWarrantyIcs } from '../utils/icsGenerator';
-import {
-  MONTHS_PT,
-  WEEKDAYS_SHORT_PT,
-  formatEUR,
-  toISO,
-  todayISO,
-} from '../utils/format';
+import { toISO, todayISO } from '../utils/format';
+import { useI18n } from '../i18n';
 
 interface CalendarViewProps {
   allItems: WarrantyItem[] | undefined;
@@ -25,20 +20,21 @@ const STATUS_DOT = {
 } as const;
 
 export function CalendarView({ allItems, onSelect }: CalendarViewProps) {
+  const { t, months, weekdaysShort, formatCurrency, formatDate } = useI18n();
   const now = new Date();
   const [year, setYear] = useState(now.getFullYear());
   const [month, setMonth] = useState(now.getMonth());
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
 
   if (!allItems) {
-    return <div className="py-16 text-center text-sm text-slate-400">A carregar...</div>;
+    return <div className="py-16 text-center text-sm text-slate-400">{t.loading}</div>;
   }
 
   const prefix = `${year}-${String(month + 1).padStart(2, '0')}-`;
   const expiring = allItems.filter((i) => i.expiryDate.startsWith(prefix));
   const purchased = allItems.filter((i) => i.purchaseDate.startsWith(prefix));
 
-  const firstWeekday = (new Date(year, month, 1).getDay() + 6) % 7; // segunda = 0
+  const firstWeekday = (new Date(year, month, 1).getDay() + 6) % 7; // Monday = 0
   const daysInMonth = new Date(year, month + 1, 0).getDate();
   const today = todayISO();
 
@@ -69,7 +65,7 @@ export function CalendarView({ allItems, onSelect }: CalendarViewProps) {
 
       <section className="glass rounded-2xl p-3 sm:p-4">
         <div className="grid grid-cols-7 text-center text-[11px] font-semibold text-slate-400">
-          {WEEKDAYS_SHORT_PT.map((d) => (
+          {weekdaysShort.map((d) => (
             <div key={d} className="py-1.5">
               {d}
             </div>
@@ -120,11 +116,11 @@ export function CalendarView({ allItems, onSelect }: CalendarViewProps) {
         <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 border-t border-white/10 pt-2.5 text-[11px] text-slate-400">
           <span className="inline-flex items-center gap-1.5">
             <span className="h-1.5 w-1.5 rounded-full bg-coral" />
-            Fim de garantia
+            {t.warrantyEnd}
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span className="h-1.5 w-1.5 rounded-full bg-indigo-400" />
-            Compra
+            {t.purchase}
           </span>
         </div>
       </section>
@@ -133,12 +129,12 @@ export function CalendarView({ allItems, onSelect }: CalendarViewProps) {
         <h3 className="inline-flex items-center gap-1.5 text-sm font-semibold text-matte">
           <TimerOff className="h-4 w-4 text-coral" />
           {selectedDay
-            ? `Garantias que terminam a ${formatDatePT(selectedDay)}`
-            : `Garantias que terminam em ${MONTHS_PT[month]}`}
+            ? t.expiringOn(formatDate(selectedDay))
+            : t.expiringIn(months[month])}
         </h3>
         {shownExpiring.length === 0 ? (
           <p className="rounded-2xl border border-dashed border-white/15 bg-white/[0.03] p-4 text-center text-sm text-slate-400">
-            Nenhuma garantia termina neste período.
+            {t.noExpiringPeriod}
           </p>
         ) : (
           shownExpiring.map((item) => (
@@ -155,7 +151,7 @@ export function CalendarView({ allItems, onSelect }: CalendarViewProps) {
                   {item.productName}
                 </p>
                 <p className="mt-0.5 flex items-center gap-2 text-xs text-slate-400">
-                  {formatDatePT(item.expiryDate)}
+                  {formatDate(item.expiryDate)}
                   <StatusBadge expiryDate={item.expiryDate} />
                 </p>
               </button>
@@ -163,7 +159,7 @@ export function CalendarView({ allItems, onSelect }: CalendarViewProps) {
                 <button
                   type="button"
                   onClick={() => downloadWarrantyIcs(item)}
-                  title="Adicionar lembrete ao calendário (.ics)"
+                  title={t.addIcsTitle}
                   className="shrink-0 rounded-xl border border-cobalt/40 p-2 text-cobalt hover:bg-cobalt/15"
                 >
                   <CalendarPlus className="h-4 w-4" />
@@ -177,11 +173,11 @@ export function CalendarView({ allItems, onSelect }: CalendarViewProps) {
       <section className="space-y-2">
         <h3 className="inline-flex items-center gap-1.5 text-sm font-semibold text-matte">
           <ShoppingBag className="h-4 w-4 text-indigo-500" />
-          {selectedDay ? 'Compras neste dia' : `Compras em ${MONTHS_PT[month]}`}
+          {selectedDay ? t.purchasesOnDay : t.purchasesIn(months[month])}
         </h3>
         {shownPurchased.length === 0 ? (
           <p className="rounded-2xl border border-dashed border-white/15 bg-white/[0.03] p-4 text-center text-sm text-slate-400">
-            Sem compras registadas.
+            {t.noPurchases}
           </p>
         ) : (
           shownPurchased.map((item) => (
@@ -196,11 +192,11 @@ export function CalendarView({ allItems, onSelect }: CalendarViewProps) {
                   {item.productName}
                 </span>
                 <span className="text-xs text-slate-400">
-                  {formatDatePT(item.purchaseDate)} · {item.store}
+                  {formatDate(item.purchaseDate)} · {item.store}
                 </span>
               </span>
               <span className="shrink-0 text-sm font-semibold text-matte">
-                {typeof item.price === 'number' ? formatEUR(item.price) : '—'}
+                {typeof item.price === 'number' ? formatCurrency(item.price) : '—'}
               </span>
             </button>
           ))

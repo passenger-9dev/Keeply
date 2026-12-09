@@ -4,6 +4,7 @@ import {
   Bell,
   BellOff,
   Download,
+  Globe,
   Smartphone,
   ChevronRight,
   FileSpreadsheet,
@@ -26,6 +27,7 @@ import {
 import { useInstallPrompt } from '../hooks/useInstallPrompt';
 import { isIosBrowser, isNativeApp, isStandalone } from '../utils/platform';
 import { useToast } from '../components/Toast';
+import { useI18n } from '../i18n';
 
 interface MoreViewProps {
   allItems: WarrantyItem[] | undefined;
@@ -77,6 +79,7 @@ export function MoreView({
 }: MoreViewProps) {
   const count = allItems?.length ?? 0;
   const toast = useToast();
+  const { lang, setLang, t } = useI18n();
   const [notifOn, setNotifOn] = useState(notificationsEnabled);
   const { canInstall, installed, install } = useInstallPrompt();
 
@@ -192,10 +195,17 @@ export function MoreView({
             onClick={() => allItems && downloadWarrantiesCsv(allItems)}
           />
           <Row
+            icon={Globe}
+            iconClass="bg-cobalt/15 text-cobalt"
+            title={`${t.language}: ${lang === 'en' ? 'English' : 'Português'}`}
+            subtitle={t.languageSub}
+            onClick={() => setLang(lang === 'en' ? 'pt' : 'en')}
+          />
+          <Row
             icon={Sparkles}
             iconClass="bg-coral/15 text-coral"
-            title="Adicionar dados de exemplo"
-            subtitle="Garantias fictícias para experimentar gráficos e calendário"
+            title={t.loadSamplesTitle}
+            subtitle={t.loadSamplesSub}
             onClick={onLoadSamples}
           />
         </div>

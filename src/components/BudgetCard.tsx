@@ -1,5 +1,5 @@
 import { Target } from 'lucide-react';
-import { formatEUR } from '../utils/format';
+import { useI18n } from '../i18n';
 
 interface BudgetCardProps {
   spent: number;
@@ -10,6 +10,8 @@ interface BudgetCardProps {
 
 /** Progresso das compras do mês face ao orçamento definido. */
 export function BudgetCard({ spent, budget, periodLabel, onSetBudget }: BudgetCardProps) {
+  const { t, formatCurrency } = useI18n();
+
   if (budget <= 0) {
     return (
       <button
@@ -21,10 +23,9 @@ export function BudgetCard({ spent, budget, periodLabel, onSetBudget }: BudgetCa
           <Target className="h-5 w-5" />
         </div>
         <div>
-          <p className="text-sm font-semibold text-matte">Definir orçamento mensal</p>
+          <p className="text-sm font-semibold text-matte">{t.setMonthlyBudget}</p>
           <p className="text-xs text-slate-400">
-            Gastaste {formatEUR(spent)} em compras em {periodLabel}. Define um limite para
-            acompanhar.
+            {t.budgetHint(formatCurrency(spent), periodLabel)}
           </p>
         </div>
       </button>
@@ -42,7 +43,7 @@ export function BudgetCard({ spent, budget, periodLabel, onSetBudget }: BudgetCa
       <div className="flex items-center justify-between">
         <p className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400">
           <Target className="h-4 w-4 text-cobalt" />
-          Orçamento de compras · {periodLabel}
+          {t.budgetTitle(periodLabel)}
         </p>
         {onSetBudget && (
           <button
@@ -50,14 +51,14 @@ export function BudgetCard({ spent, budget, periodLabel, onSetBudget }: BudgetCa
             onClick={onSetBudget}
             className="text-xs font-semibold text-cobalt hover:underline"
           >
-            Alterar
+            {t.change}
           </button>
         )}
       </div>
       <div className="mt-2 flex items-baseline justify-between gap-2">
         <p className="text-xl font-bold text-matte">
-          {formatEUR(spent)}
-          <span className="text-sm font-medium text-slate-400"> / {formatEUR(budget)}</span>
+          {formatCurrency(spent)}
+          <span className="text-sm font-medium text-slate-400"> / {formatCurrency(budget)}</span>
         </p>
         <p
           className={`text-xs font-semibold ${
@@ -65,8 +66,8 @@ export function BudgetCard({ spent, budget, periodLabel, onSetBudget }: BudgetCa
           }`}
         >
           {remaining < 0
-            ? `${formatEUR(-remaining)} acima`
-            : `${formatEUR(remaining)} disponível`}
+            ? t.overBudget(formatCurrency(-remaining))
+            : t.remainingBudget(formatCurrency(remaining))}
         </p>
       </div>
       <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-white/10">

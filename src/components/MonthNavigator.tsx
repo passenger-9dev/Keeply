@@ -1,5 +1,5 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { MONTHS_PT } from '../utils/format';
+import { useI18n } from '../i18n';
 
 interface MonthNavigatorProps {
   year: number;
@@ -9,6 +9,8 @@ interface MonthNavigatorProps {
 }
 
 export function MonthNavigator({ year, month, onChange }: MonthNavigatorProps) {
+  const { t, months } = useI18n();
+
   function step(delta: number) {
     if (month === null) {
       onChange(year + delta, null);
@@ -18,13 +20,13 @@ export function MonthNavigator({ year, month, onChange }: MonthNavigatorProps) {
     onChange(Math.floor(total / 12), ((total % 12) + 12) % 12);
   }
 
-  const label = month === null ? String(year) : `${MONTHS_PT[month]} ${year}`;
+  const label = month === null ? String(year) : `${months[month]} ${year}`;
 
   return (
     <div className="flex items-center justify-between glass rounded-2xl px-2 py-1.5">
       <button
         type="button"
-        aria-label="Anterior"
+        aria-label={t.prev}
         onClick={() => step(-1)}
         className="rounded-xl p-2 text-slate-400 hover:bg-white/10 hover:text-matte"
       >
@@ -33,7 +35,7 @@ export function MonthNavigator({ year, month, onChange }: MonthNavigatorProps) {
       <span className="text-sm font-semibold text-matte">{label}</span>
       <button
         type="button"
-        aria-label="Seguinte"
+        aria-label={t.next}
         onClick={() => step(1)}
         className="rounded-xl p-2 text-slate-400 hover:bg-white/10 hover:text-matte"
       >
